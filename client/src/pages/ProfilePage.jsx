@@ -14,7 +14,7 @@ const ProfilePage = () => {
   const [createdAt, setCreatedAt] = useState('');
   const [changePwd, setChangePwd] = useState({ old: '', new: '' });
 
-  const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+  const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000') + '/api';
   const token = localStorage.getItem('token');
 
   useEffect(() => {
@@ -28,7 +28,7 @@ const ProfilePage = () => {
         setLastLogin(new Date(user.lastLogin).toLocaleString());
         setCreatedAt(new Date(user.createdAt).toLocaleDateString());
         if (user.profilePicture) {
-          setProfileImage(`${API_URL}/${user.profilePicture}`);
+          setProfileImage(`${API_URL.replace(/\/api$/, "")}/${user.profilePicture}`);
         }
 
         const { data: files } = await axios.get(`${API_URL}/upload/history`, {
@@ -71,7 +71,7 @@ const ProfilePage = () => {
           'Content-Type': 'multipart/form-data'
         }
       });
-      setProfileImage(`${API_URL}/${res.data.path}`);
+      setProfileImage(`${API_URL.replace(/\/api$/, "")}/${res.data.path}`);
       alert('✅ Profile picture updated!');
     } catch (err) {
       console.error(err);

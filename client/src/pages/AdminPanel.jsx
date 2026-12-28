@@ -8,14 +8,14 @@ const AdminPanel = () => {
   const navigate = useNavigate();
 
   const fetchUsers = async () => {
-    const res = await axios.get('http://localhost:5000/api/admin/users', {
+    const res = await axios.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/admin/users`, {
       headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
     });
     setUsers(res.data);
   };
 
   const deleteUser = async (id) => {
-    await axios.delete(`http://localhost:5000/api/admin/users/${id}`, {
+    await axios.delete(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/admin/users/${id}`, {
       headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
     });
     fetchUsers();

@@ -9,7 +9,7 @@ const UploadExcel = ({ onUpload }) => {
   const [progress, setProgress] = useState(0);
   const [waking, setWaking] = useState(false);
 
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+  const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000') + '/api';
 
   const handleUpload = async () => {
     if (!file) return alert('Please select a file');
