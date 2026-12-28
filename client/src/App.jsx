@@ -1,4 +1,3 @@
-// src/App.jsx
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
@@ -11,8 +10,17 @@ import HistoryPage from './pages/HistoryPage';
 import AIInsightsPage from './pages/AIInsightsPage';
 import ProfilePage from './pages/ProfilePage';
 
-const isAuthenticated = () => !!localStorage.getItem('token');
-const isAdmin = () => localStorage.getItem('role') === 'admin';
+// These read localStorage each time the route renders
+const ProtectedRoute = ({ children }) => {
+  const token = localStorage.getItem('token');
+  return token ? children : <Navigate to="/login" replace />;
+};
+
+const AdminRoute = ({ children }) => {
+  const token = localStorage.getItem('token');
+  const role = localStorage.getItem('role');
+  return token && role === 'admin' ? children : <Navigate to="/login" replace />;
+};
 
 const App = () => {
   return (
@@ -24,13 +32,21 @@ const App = () => {
       {/* Admin Route */}
       <Route
         path="/admin"
-        element={isAuthenticated() && isAdmin() ? <AdminPanel /> : <Navigate to="/login" />}
+        element={
+          <AdminRoute>
+            <AdminPanel />
+          </AdminRoute>
+        }
       />
 
       {/* Protected Layout and Nested Routes */}
       <Route
         path="/"
-        element={isAuthenticated() ? <DashboardLayout /> : <Navigate to="/login" />}
+        element={
+          <ProtectedRoute>
+            <DashboardLayout />
+          </ProtectedRoute>
+        }
       >
         <Route index element={<DashboardPage />} />
         <Route path="dashboard" element={<DashboardPage />} />
@@ -41,10 +57,7 @@ const App = () => {
       </Route>
 
       {/* Catch-all Route */}
-      <Route 
-        path="*" 
-        element={<Navigate to="/login" />} 
-      />
+      <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   );
 };
